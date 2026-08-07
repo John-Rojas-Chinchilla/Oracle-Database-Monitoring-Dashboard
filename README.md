@@ -1,34 +1,90 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Oracle Database Monitoring Dashboard
 
-## Getting Started
+A web dashboard for monitoring Oracle database metrics, including SGA usage, tablespace capacity, and query statistics. This project combines a Next.js frontend with server-side API routes that query Oracle data and display real-time monitoring information.
 
-First, run the development server:
+## Project overview
+
+- Live SGA usage visualization and traffic-light indicator
+- Tablespace capacity charting and usage reporting
+- Oracle database API routes implemented under `pages/api`
+- Built with Next.js, React, Chart.js and Oracle DB connectivity
+
+## Project name
+
+`oracle-db-monitoring-dashboard`
+
+## Prerequisites
+
+- Node.js 18 or newer
+- Oracle Client installed and configured for `oracledb`
+- Access to an Oracle database with the required views
+- `pnpm`, `npm`, or `yarn` installed
+
+## Initialization
+
+1. Clone the repository:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+git clone https://github.com/your-org/MonitoreoSemaforo.git
+cd MonitoreoSemaforo
+```
+
+2. Install dependencies:
+
+```bash
+pnpm install
+```
+
+3. Configure Oracle connection settings in `pages/api/configBD.js`.
+
+> The API route files use `pages/api/connectBD.js` to connect to Oracle. Ensure the credentials, host, port and service name are correct for your environment.
+
+## Running the application
+
+### Development
+
+```bash
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open the app in your browser:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```text
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+### Production build
 
-## Learn More
+```bash
+pnpm build
+pnpm start
+```
 
-To learn more about Next.js, take a look at the following resources:
+The app will start on the configured `localhost` port.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Usage
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+- Visit the app home page to view the dashboard
+- The SGA monitor updates automatically every few seconds
+- The tablespace capacity chart refreshes periodically
+- Use the API endpoints directly for integration tests or external monitoring
 
-## Deploy on Vercel
+## Available API endpoints
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `GET /api/sgaInfo` — fetch current SGA usage
+- `GET /api/tablespaceCapacity` — fetch tablespace capacity data
+- `GET /api/tableSpacesInfo` — fetch tablespace segment statistics
+- `GET /api/sentenciasInfo` — fetch query activity or statement data
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## Project structure
+
+- `components/` — reusable React UI components
+- `pages/api/` — serverless API route handlers
+- `src/app/` — Next.js application entrypoint and layout
+- `styles/` — CSS files for each view
+
+## Notes
+
+- API routes are implemented in the legacy `pages/api` directory and are served by Next.js server-side functions.
+- If the UI shows a 404 while fetching `/api/...`, ensure the development server is running and the browser is loading the correct local origin.
+- Update `pages/api/configBD.js` with valid Oracle credentials before starting the application.
