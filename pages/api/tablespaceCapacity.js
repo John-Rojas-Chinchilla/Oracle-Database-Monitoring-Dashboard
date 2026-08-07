@@ -29,7 +29,6 @@ export default async (req, res) => {
          tablespace_name) b
    where
          a.tablespace_name = b.tablespace_name (+)
-         And a.tablespace_name NOT IN ('SYSTEM', 'SYSAUX', 'TEMP', 'USERS', 'UNDOTBS1')
       `;
       const result = await connection.execute(query);
   

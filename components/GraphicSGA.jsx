@@ -19,45 +19,60 @@ ChartJS.register(
 
 export function GraphicSGA() {
     const [points, setPoints] = useState([1555, 1600, 1000]);
-    const [labels, setLabels] = useState([]);
+    const [labels, setLabels] = useState(['t-2', 't-1', 'now']);
 
     const getData = async () => {
-        // Realiza la consulta a la base de datos Oracle
-        const response = await fetch('api/sgaInfo');
-        const dato = await response.json();
+        try {
+            // Realiza la consulta a la base de datos Oracle
+            const apiUrl = new URL('/api/sgaInfo', window.location.origin);
+            const response = await fetch(apiUrl.toString());
+            if (!response.ok) {
+                console.error('Error fetching sgaInfo:', response.status, response.statusText);
+                return null;
+            }
+            const dato = await response.json();
 
-        // Devuelve el valor en vivo
-        return dato;
+            // Devuelve el valor en vivo
+            return dato;
+        } catch (error) {
+            console.error('Error fetching sgaInfo:', error);
+            return null;
+        }
     };
 
 
     useEffect(() => {
-        // Llama a la función de recuperación de datos
-        const intervalId = setInterval(async () => {
+        const updateData = async () => {
             const newData = await getData();
-            console.log(newData.data);
-            const newLabel = ''; // Etiqueta para el eje X
+            if (!newData?.data?.length) {
+                return;
+            }
+            const rawValue = newData.data[0];
+            const sgaValue = Array.isArray(rawValue) ? Number(rawValue[0]) : Number(rawValue);
+            if (!Number.isFinite(sgaValue)) {
+                return;
+            }
+            console.log('SGA value:', sgaValue);
+            const newLabel = new Date().toLocaleTimeString();
 
-            // Actualiza el estado con los nuevos puntos y etiquetas
-            //elimina el primer elemento del array si es mayor a 10
             setPoints((prevPoints) => {
-                let updatedPoints = [...prevPoints, newData.data];
-                // Verifica si la longitud del array es mayor que 10
+                let updatedPoints = [...prevPoints, sgaValue];
                 if (updatedPoints.length > 10) {
-                    // Elimina el primer elemento
                     updatedPoints = updatedPoints.slice(1);
                 }
                 return updatedPoints;
             });
             setLabels((prevLabels) => {
-                let updatedLabels = [...prevLabels, newLabel]
+                let updatedLabels = [...prevLabels, newLabel];
                 if (updatedLabels.length > 10) {
-                    // Elimina el primer elemento
                     updatedLabels = updatedLabels.slice(1);
                 }
                 return updatedLabels;
             });
-        }, 3000);
+        };
+
+        updateData();
+        const intervalId = setInterval(updateData, 3000);
 
         return () => clearInterval(intervalId);
 

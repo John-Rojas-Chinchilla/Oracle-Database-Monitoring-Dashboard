@@ -46,7 +46,14 @@ export default function Table2() {
                     </tr>
                 </thead>
                 <tbody>
-                    {item.map((e,i) =>(
+                    {item.length === 0 ? (
+                        <tr>
+                            <td colSpan="5" style={{ textAlign: 'center', color: '#888' }}>
+                                No hay datos disponibles
+                            </td>
+                        </tr>
+                    ) : (
+                        item.map((e, i) => (
                             <tr key={i}>
                                 <td scope="row">{e.Fecha}</td>
                                 <td>{e.Hora}</td>
@@ -54,9 +61,8 @@ export default function Table2() {
                                 <td>{e.SESSIONID}</td>
                                 <td>{e.ACTION_NAME}</td>
                             </tr>
-                        )
-                        )}
-                    
+                        ))
+                    )}
                 </tbody>
             </table>
         </div>

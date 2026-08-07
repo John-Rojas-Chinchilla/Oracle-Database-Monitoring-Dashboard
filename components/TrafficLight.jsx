@@ -11,12 +11,20 @@ export default function TrafficLight() {
     
 
     const getData = async () => {
-        // Realiza la consulta a la base de datos Oracle
-        const response = await fetch('api/sgaInfo');
-        const dato = await response.json();
-
-        // Devuelve el valor en vivo
-        return dato;
+        try {
+            // Realiza la consulta a la base de datos Oracle
+            const apiUrl = new URL('/api/sgaInfo', window.location.origin);
+            const response = await fetch(apiUrl.toString());
+            if (!response.ok) {
+                console.error('Error fetching sgaInfo:', response.status, response.statusText);
+                return null;
+            }
+            const dato = await response.json();
+            return dato;
+        } catch (error) {
+            console.error('Error fetching sgaInfo:', error);
+            return null;
+        }
     };
 
 
@@ -24,21 +32,25 @@ export default function TrafficLight() {
         // Llama a la función de recuperación de datos
         const intervalId = setInterval(async () => {
             const newData = await getData();
-            console.log("Datos: ", newData.data[0] );
+            if (!newData?.data?.length) {
+                return;
+            }
+            const rawValue = newData.data[0];
+            const value = Array.isArray(rawValue) ? Number(rawValue[0]) : Number(rawValue);
+            if (!Number.isFinite(value)) {
+                return;
+            }
+            console.log("Datos: ", value );
         
-            if(newData.data[0] >= 2000) {
+            if (value >= 2000) {
                 setLightRed("#FF0000");
                 setLightYellow("#444444");
                 setLightGreen("#444444");
-            }
-
-            if(newData.data[0] > 1000 && newData.data[0] < 2000) {
+            } else if (value > 1000 && value < 2000) {
                 setLightRed("#444444");
                 setLightYellow("#FFFF00");
                 setLightGreen("#444444");
-            }
-
-            if(newData.data[0] <= 1000) {
+            } else {
                 setLightRed("#444444");
                 setLightYellow("#444444");
                 setLightGreen("#00FF00");

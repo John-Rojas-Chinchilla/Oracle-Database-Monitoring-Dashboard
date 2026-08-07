@@ -9,9 +9,11 @@ export default function MemoryView () {
     const [dataFromOracle, setDataFromOracle] = useState([]);
 
     useEffect(() => {
-      fetch('/api/tableSpacesInfo')
+      const apiUrl = new URL('/api/tableSpacesInfo', window.location.origin);
+      fetch(apiUrl.toString())
         .then((response) => response.json())
         .then((data) => {
+          console.log('tableSpacesInfo response:', data);
           if (data.data) {
             setDataFromOracle(data.data);
           }

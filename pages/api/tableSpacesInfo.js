@@ -15,14 +15,12 @@ const sql = `
     END AS "Tipo de Constraint"
   FROM 
     dba_data_files df
-  JOIN 
+  LEFT JOIN 
     dba_segments s ON df.tablespace_name = s.tablespace_name
   LEFT JOIN 
     dba_tables t ON s.segment_name = t.table_name
   LEFT JOIN 
     dba_constraints c ON t.table_name = c.table_name
-  WHERE 
-    df.tablespace_name NOT IN ('SYSTEM', 'SYSAUX', 'TEMP', 'USERS', 'UNDOTBS1')
   GROUP BY 
     df.tablespace_name, df.bytes, t.table_name, c.constraint_type
 `;
